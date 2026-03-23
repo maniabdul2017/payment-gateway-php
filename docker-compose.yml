@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8888:8080"
+    volumes:
+      - .:/var/www
+    environment:
+      - APP_ENV=development
