@@ -1,4 +1,4 @@
-FROM php:8.4-cli
+FROM php:8.4-fpm
 
 RUN apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
@@ -18,6 +18,6 @@ COPY . .
 
 RUN composer install --no-interaction --prefer-dist
 
-EXPOSE 8080
+EXPOSE 9000
 
-CMD ["php", "-S", "0.0.0.0:8080", "-t", "public"]
+CMD ["php-fpm"]
