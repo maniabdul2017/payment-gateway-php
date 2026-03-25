@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EveryPay - API Tester</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
+        h1 span { color: #6366f1; }
+
+        .subtitle { color: #94a3b8; margin-bottom: 40px; font-size: 14px; }
+
+        h2.section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin: 40px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-post { background: #4f46e5; color: white; }
+        .badge-stripe { background: #0ea5e9; color: white; }
+        .badge-paypal { background: #f59e0b; color: #1c1917; }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus { border-color: #6366f1; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #4f46e5; }
+        button:disabled { background: #334155; cursor: not-allowed; }
+
+        .response-box { margin-top: 20px; display: none; }
+        .response-box h3 { font-size: 13px; font-weight: 600; color: #94a3b8; margin-bottom: 8px; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .status-2xx { background: #166534; color: #4ade80; }
+        .status-4xx { background: #7f1d1d; color: #f87171; }
+        .status-5xx { background: #7c2d12; color: #fb923c; }
+
+        pre {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 13px;
+            overflow-x: auto;
+            color: #a5f3fc;
+            line-height: 1.6;
+        }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+
+        .tab {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .tab.active { background: #6366f1; border-color: #6366f1; color: white; }
+
+        .psp-form { display: none; }
+        .psp-form.active { display: block; }
+
+        .divider { border: none; border-top: 1px solid #334155; margin: 20px 0; }
+
+        .api-key-info {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .api-key-info span { color: #6366f1; font-family: monospace; }
+
+        /* Scenario buttons */
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .scenario-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .scenario-card h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .scenario-card p {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .scenario-btn {
+            width: 100%;
+            padding: 8px;
+            font-size: 13px;
+            margin-top: 0;
+            border-radius: 6px;
+        }
+
+        .scenario-btn.danger { background: #dc2626; }
+        .scenario-btn.danger:hover { background: #b91c1c; }
+        .scenario-btn.warning { background: #d97706; }
+        .scenario-btn.warning:hover { background: #b45309; }
+        .scenario-btn.success { background: #16a34a; }
+        .scenario-btn.success:hover { background: #15803d; }
+        .scenario-btn.info { background: #0284c7; }
+        .scenario-btn.info:hover { background: #0369a1; }
+
+        .scenario-response {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .scenario-response h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .clear-btn {
+            background: #334155;
+            font-size: 13px;
+            padding: 8px;
+            margin-top: 12px;
+            border-radius: 6px;
+            width: auto;
+            padding: 8px 16px;
+        }
+
+        .clear-btn:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Every<span>Pay</span> API Tester</h1>
+    <p class="subtitle">Test the payment gateway API directly from your browser</p>
+
+    <div class="api-key-info">
+        🔑 <strong>Merchant 1 (FakeStripe):</strong> <span>test_key_merchant1</span>
+        &nbsp;&nbsp;&nbsp;
+        🔑 <strong>Merchant 2 (FakePaypal):</strong> <span>test_key_merchant2</span>
+    </div>
+
+    <!-- ─── Manual Charge Forms ─────────────────────────────── -->
+    <h2 class="section-title">💳 Manual Charge</h2>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('stripe', event)">💳 FakeStripe</button>
+        <button class="tab" onclick="switchTab('paypal', event)">🅿️ FakePaypal</button>
+    </div>
+
+    <!-- FakeStripe Form -->
+    <div id="stripe-form" class="card psp-form active">
+        <h2>
+            <span class="badge badge-post">POST</span>
+            /api/charges
+            <span class="badge badge-stripe">FakeStripe</span>
+        </h2>
+
+        <div class="form-group">
+            <label>API Key</label>
+            <input type="text" id="stripe-api-key" value="test_key_merchant1">
+        </div>
+
+        <div class="form-group">
+            <label>Amount (in cents — 1000 = €10.00)</label>
+            <input type="number" id="stripe-amount" value="1000">
+        </div>
+
+        <div class="form-group">
+            <label>Currency</label>
+            <select id="stripe-currency">
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+            </select>
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" id="stripe-card" value="4532015112830366" maxlength="19">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>CVV</label>
+                <input type="text" id="stripe-cvv" value="123" maxlength="4">
+            </div>
+            <div class="form-group">
+                <label>&nbsp;</label>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Expiry Month</label>
+                <input type="text" id="stripe-month" value="12" placeholder="12">
+            </div>
+            <div class="form-group">
+                <label>Expiry Year</label>
+                <input type="text" id="stripe-year" value="2027" placeholder="2027">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Idempotency Key (optional)</label>
+            <input type="text" id="stripe-idempotency" placeholder="leave blank to auto-generate">
+        </div>
+
+        <button onclick="submitCharge('stripe')" id="stripe-btn">⚡ Charge Card</button>
+
+        <div class="response-box" id="stripe-response">
+            <h3>Response</h3>
+            <div id="stripe-status"></div>
+            <pre id="stripe-pre"></pre>
+        </div>
+    </div>
+
+    <!-- FakePaypal Form -->
+    <div id="paypal-form" class="card psp-form">
+        <h2>
+            <span class="badge badge-post">POST</span>
+            /api/charges
+            <span class="badge badge-paypal">FakePaypal</span>
+        </h2>
+
+        <div class="form-group">
+            <label>API Key</label>
+            <input type="text" id="paypal-api-key" value="test_key_merchant2">
+        </div>
+
+        <div class="form-group">
+            <label>Amount (in cents — 1000 = €10.00)</label>
+            <input type="number" id="paypal-amount" value="2000">
+        </div>
+
+        <div class="form-group">
+            <label>Currency</label>
+            <select id="paypal-currency">
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+            </select>
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="paypal-email" value="customer@example.com">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="paypal-password" value="secret123">
+        </div>
+
+        <div class="form-group">
+            <label>Idempotency Key (optional)</label>
+            <input type="text" id="paypal-idempotency" placeholder="leave blank to auto-generate">
+        </div>
+
+        <button onclick="submitCharge('paypal')" id="paypal-btn">⚡ Charge PayPal</button>
+
+        <div class="response-box" id="paypal-response">
+            <h3>Response</h3>
+            <div id="paypal-status"></div>
+            <pre id="paypal-pre"></pre>
+        </div>
+    </div>
+
+    <!-- ─── Scenario Tests ─────────────────────────────────── -->
+    <h2 class="section-title">🧪 Scenario Tests</h2>
+
+    <div class="card">
+        <div class="scenarios-grid">
+
+            <!-- Scenario 1: Missing API Key -->
+            <div class="scenario-card">
+                <h4>🔴 Missing API Key</h4>
+                <p>Request without X-API-Key header. Expected: <strong>401 Unauthorized</strong></p>
+                <button class="scenario-btn danger" onclick="runScenario('missing_api_key')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 2: Invalid API Key -->
+            <div class="scenario-card">
+                <h4>🔴 Invalid API Key</h4>
+                <p>Request with wrong API key. Expected: <strong>401 Unauthorized</strong></p>
+                <button class="scenario-btn danger" onclick="runScenario('invalid_api_key')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 3: Missing Amount -->
+            <div class="scenario-card">
+                <h4>🟡 Missing Amount</h4>
+                <p>Valid key but no amount field. Expected: <strong>422 Validation Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('missing_amount')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 4: Invalid Card Number -->
+            <div class="scenario-card">
+                <h4>🟡 Invalid Card Number</h4>
+                <p>Card fails Luhn algorithm check. Expected: <strong>422 Validation Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('invalid_card')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 5: Expired Card -->
+            <div class="scenario-card">
+                <h4>🟡 Expired Card</h4>
+                <p>Card expiry date is in the past. Expected: <strong>422 Validation Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('expired_card')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 6: Invalid CVV -->
+            <div class="scenario-card">
+                <h4>🟡 Invalid CVV</h4>
+                <p>CVV is only 1 digit. Expected: <strong>422 Validation Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('invalid_cvv')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 7: Invalid Email PayPal -->
+            <div class="scenario-card">
+                <h4>🟡 Invalid PayPal Email</h4>
+                <p>PayPal charge with invalid email. Expected: <strong>422 Validation Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('invalid_email')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 8: Wrong Content Type -->
+            <div class="scenario-card">
+                <h4>🟡 Wrong Content-Type</h4>
+                <p>Request without application/json header. Expected: <strong>415 Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('wrong_content_type')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 9: Idempotency -->
+            <div class="scenario-card">
+                <h4>🔵 Idempotency Test</h4>
+                <p>Same key sent twice — must return same charge. Expected: <strong>same charge_id</strong></p>
+                <button class="scenario-btn info" onclick="runScenario('idempotency')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 10: Successful Charge -->
+            <div class="scenario-card">
+                <h4>🟢 Successful Stripe Charge</h4>
+                <p>Valid charge with all correct fields. Expected: <strong>201 Success</strong></p>
+                <button class="scenario-btn success" onclick="runScenario('success_stripe')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 11: Successful PayPal -->
+            <div class="scenario-card">
+                <h4>🟢 Successful PayPal Charge</h4>
+                <p>Valid PayPal charge. Expected: <strong>201 Success</strong></p>
+                <button class="scenario-btn success" onclick="runScenario('success_paypal')">
+                    Run Test
+                </button>
+            </div>
+
+            <!-- Scenario 12: Zero Amount -->
+            <div class="scenario-card">
+                <h4>🟡 Zero Amount</h4>
+                <p>Amount is 0 which is invalid. Expected: <strong>422 Validation Error</strong></p>
+                <button class="scenario-btn warning" onclick="runScenario('zero_amount')">
+                    Run Test
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Scenario Response -->
+        <div class="scenario-response" id="scenario-response">
+            <hr class="divider">
+            <h3>Scenario Result: <span id="scenario-name"></span></h3>
+            <div id="scenario-status"></div>
+            <pre id="scenario-pre"></pre>
+        </div>
+
+        <button class="clear-btn" onclick="clearScenario()">🗑 Clear Result</button>
+    </div>
+
+</div>
+
+<script>
+    // ─── Tab switching ────────────────────────────────────────────────────────
+    function switchTab(psp, event) {
+        document.querySelectorAll('.psp-form').forEach(f => f.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(psp + '-form').classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // ─── Manual charge ────────────────────────────────────────────────────────
+    async function submitCharge(psp) {
+        const btn = document.getElementById(psp + '-btn');
+        const responseBox = document.getElementById(psp + '-response');
+        const statusEl = document.getElementById(psp + '-status');
+        const preEl = document.getElementById(psp + '-pre');
+
+        btn.disabled = true;
+        btn.textContent = 'Processing...';
+
+        let apiKey, body;
+
+        if (psp === 'stripe') {
+            apiKey = document.getElementById('stripe-api-key').value;
+            body = {
+                amount:       parseInt(document.getElementById('stripe-amount').value),
+                currency:     document.getElementById('stripe-currency').value,
+                card_number:  document.getElementById('stripe-card').value,
+                cvv:          document.getElementById('stripe-cvv').value,
+                expiry_month: document.getElementById('stripe-month').value,
+                expiry_year:  document.getElementById('stripe-year').value,
+            };
+            const idempotency = document.getElementById('stripe-idempotency').value;
+            if (idempotency) body.idempotency_key = idempotency;
+        } else {
+            apiKey = document.getElementById('paypal-api-key').value;
+            body = {
+                amount:   parseInt(document.getElementById('paypal-amount').value),
+                currency: document.getElementById('paypal-currency').value,
+                email:    document.getElementById('paypal-email').value,
+                password: document.getElementById('paypal-password').value,
+            };
+            const idempotency = document.getElementById('paypal-idempotency').value;
+            if (idempotency) body.idempotency_key = idempotency;
+        }
+
+        const { data, statusCode } = await makeRequest('/api/charges', 'POST', body, {
+            'Content-Type': 'application/json',
+            'X-API-Key': apiKey,
+        });
+
+        showResponse(statusEl, preEl, statusCode, data);
+        responseBox.style.display = 'block';
+
+        btn.disabled = false;
+        btn.textContent = psp === 'stripe' ? '⚡ Charge Card' : '⚡ Charge PayPal';
+    }
+
+    // ─── Scenario definitions ─────────────────────────────────────────────────
+    const scenarios = {
+        missing_api_key: {
+            name: 'Missing API Key',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: { amount: 1000 }
+            }
+        },
+        invalid_api_key: {
+            name: 'Invalid API Key',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'wrong_key_xyz' },
+                body: { amount: 1000 }
+            }
+        },
+        missing_amount: {
+            name: 'Missing Amount',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' },
+                body: { card_number: '4532015112830366', cvv: '123', expiry_month: '12', expiry_year: '2027' }
+            }
+        },
+        invalid_card: {
+            name: 'Invalid Card Number (Luhn fail)',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' },
+                body: { amount: 1000, card_number: '1234567890123456', cvv: '123', expiry_month: '12', expiry_year: '2027' }
+            }
+        },
+        expired_card: {
+            name: 'Expired Card',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' },
+                body: { amount: 1000, card_number: '4532015112830366', cvv: '123', expiry_month: '01', expiry_year: '2020' }
+            }
+        },
+        invalid_cvv: {
+            name: 'Invalid CVV',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' },
+                body: { amount: 1000, card_number: '4532015112830366', cvv: '1', expiry_month: '12', expiry_year: '2027' }
+            }
+        },
+        invalid_email: {
+            name: 'Invalid PayPal Email',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant2' },
+                body: { amount: 1000, email: 'not-an-email', password: 'secret123' }
+            }
+        },
+        wrong_content_type: {
+            name: 'Wrong Content-Type',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain', 'X-API-Key': 'test_key_merchant1' },
+                body: { amount: 1000 }
+            }
+        },
+        idempotency: {
+            name: 'Idempotency (same key twice)',
+            special: 'idempotency'
+        },
+        success_stripe: {
+            name: 'Successful Stripe Charge',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' },
+                body: { amount: 1000, currency: 'EUR', card_number: '4532015112830366', cvv: '123', expiry_month: '12', expiry_year: '2027' }
+            }
+        },
+        success_paypal: {
+            name: 'Successful PayPal Charge',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant2' },
+                body: { amount: 2000, currency: 'EUR', email: 'customer@example.com', password: 'secret123' }
+            }
+        },
+        zero_amount: {
+            name: 'Zero Amount',
+            request: {
+                url: '/api/charges',
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' },
+                body: { amount: 0, card_number: '4532015112830366', cvv: '123', expiry_month: '12', expiry_year: '2027' }
+            }
+        },
+    };
+
+    // ─── Run scenario ─────────────────────────────────────────────────────────
+    async function runScenario(key) {
+        const scenario = scenarios[key];
+        const nameEl   = document.getElementById('scenario-name');
+        const statusEl = document.getElementById('scenario-status');
+        const preEl    = document.getElementById('scenario-pre');
+        const box      = document.getElementById('scenario-response');
+
+        nameEl.textContent = scenario.name;
+        preEl.textContent  = 'Running...';
+        box.style.display  = 'block';
+
+        // Special: idempotency test
+        if (scenario.special === 'idempotency') {
+            const idempotencyKey = 'test-idempotency-' + Date.now();
+            const body = {
+                amount: 1000, currency: 'EUR',
+                card_number: '4532015112830366', cvv: '123',
+                expiry_month: '12', expiry_year: '2027',
+                idempotency_key: idempotencyKey
+            };
+            const headers = { 'Content-Type': 'application/json', 'X-API-Key': 'test_key_merchant1' };
+
+            const first  = await makeRequest('/api/charges', 'POST', body, headers);
+            const second = await makeRequest('/api/charges', 'POST', body, headers);
+
+            const sameId = first.data?.data?.charge_id === second.data?.data?.charge_id;
+
+            showResponse(statusEl, preEl, first.statusCode, {
+                idempotency_key: idempotencyKey,
+                first_response:  first.data,
+                second_response: second.data,
+                same_charge_id:  sameId ? '✅ YES — idempotency works!' : '❌ NO — different charge IDs!',
+            });
+            return;
+        }
+
+        const { url, method, headers, body } = scenario.request;
+        const { data, statusCode } = await makeRequest(url, method, body, headers);
+        showResponse(statusEl, preEl, statusCode, data);
+    }
+
+    // ─── HTTP helper ──────────────────────────────────────────────────────────
+    async function makeRequest(url, method, body, headers) {
+        try {
+            const response = await fetch(url, {
+                method,
+                headers,
+                body: JSON.stringify(body),
+            });
+            const statusCode = response.status;
+            let data;
+            try {
+                data = await response.json();
+            } catch {
+                data = { raw: await response.text() };
+            }
+            return { data, statusCode };
+        } catch (err) {
+            return { data: { error: err.message }, statusCode: 0 };
+        }
+    }
+
+    // ─── Show response ────────────────────────────────────────────────────────
+    function showResponse(statusEl, preEl, statusCode, data) {
+        let badgeClass = 'status-2xx';
+        if (statusCode >= 400 && statusCode < 500) badgeClass = 'status-4xx';
+        if (statusCode >= 500) badgeClass = 'status-5xx';
+        if (statusCode === 0)  badgeClass = 'status-5xx';
+
+        statusEl.innerHTML = `<span class="status-badge ${badgeClass}">${statusCode || 'Error'}</span>`;
+        preEl.textContent  = JSON.stringify(data, null, 2);
+    }
+
+    // ─── Clear scenario ───────────────────────────────────────────────────────
+    function clearScenario() {
+        document.getElementById('scenario-response').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
