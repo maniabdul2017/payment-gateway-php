@@ -36,8 +36,9 @@ $chargeRepository   = new SQLiteChargeRepository($db);
 
 // ─── 3. Wire Services ────────────────────────────────────────────────────────
 $chargeService = new ChargeService(
-    chargeRepository: $chargeRepository,
+    chargeRepository:   $chargeRepository,
     merchantRepository: $merchantRepository,
+    db:                 $db,
 );
 
 // ─── 4. Wire Middleware ──────────────────────────────────────────────────────
