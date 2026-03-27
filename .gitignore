@@ -3,3 +3,4 @@
 *.sqlite
 .env
 composer.lock
+/storage/logs/*.log
